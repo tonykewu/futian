@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社團法人高雄市福田家園關懷協會 | 116年度會員大會數位手冊</title>
+    <!-- 引入 Google Fonts Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Chart.js 用於捐款明細視覺化 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDF8F0',
+                        brandGreen: '#2E6F57',
+                        brandGreenLight: '#E8F3EE',
+                        brandOrange: '#E07A3A',
+                        brandOrangeLight: '#FCEFE6',
+                        brandRed: '#C94A38',
+                        brandRedLight: '#FBECE9',
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 平滑捲動與基礎字體變數 */
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+        html.font-lg { font-size: 18.5px; }
+        html.font-xl { font-size: 21px; }
+
+        body {
+            background-color: #FDF8F0;
+            color: #2D3748;
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 隱藏 scrollbar 但保留滑動功能（用於水平滑動頁籤） */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 高亮搜尋文字 */
+        mark.highlight {
+            background-color: #FEF08A;
+            color: #854D0E;
+            padding: 0 2px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        /* 動畫效果 */
+        .fade-in {
+            animation: fadeIn 0.35s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brandOrange/20 selection:text-brandGreen">
+
+    <!-- 頂部固定導覽列 -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-brandGreen/10">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <!-- 協會 Logo / 標題 -->
+            <a href="#agenda" class="flex items-center gap-2.5 shrink-0">
+                <div class="w-9 h-9 rounded-full bg-brandGreen text-white flex items-center justify-center font-black text-lg shadow-sm">
+                    福
+                </div>
+                <div class="leading-tight">
+                    <div class="font-bold text-brandGreen text-sm sm:text-base tracking-tight">福田家園關懷協會</div>
+                    <div class="text-[11px] text-brandOrange font-medium">116年度會員大會手冊</div>
+                </div>
+            </a>
+
+            <!-- 電腦版導覽連結 -->
+            <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-gray-700">
+                <a href="#agenda" class="px-2.5 py-1.5 rounded-lg hover:bg-brandGreenLight hover:text-brandGreen transition">議程</a>
+                <a href="#about" class="px-2.5 py-1.5 rounded-lg hover:bg-brandGreenLight hover:text-brandGreen transition">簡介與理事長</a>
+                <a href="#charter" class="px-2.5 py-1.5 rounded-lg hover:bg-brandGreenLight hover:text-brandGreen transition">組織章程</a>
+                <a href="#proposals" class="px-2.5 py-1.5 rounded-lg hover:bg-brandGreenLight hover:text-brandGreen transition">提案討論</a>
+                <a href="#report115" class="px-2.5 py-1.5 rounded-lg hover:bg-brandGreenLight hover:text-brandGreen transition">115工作報告</a>
+                <a href="#calendar116" class="px-2.5 py-1.5 rounded-lg hover:bg-brandGreenLight hover:text-brandGreen transition">116行事曆</a>
+                <a href="#finance" class="px-2.5 py-1.5 rounded-lg hover:bg-brandGreenLight hover:text-brandGreen transition">財務與捐款</a>
+                <a href="#members" class="px-2.5 py-1.5 rounded-lg hover:bg-brandGreenLight hover:text-brandGreen transition">會員與小組</a>
+            </nav>
+
+            <!-- 右側控制區：字體大小切換 + 手機漢堡選單 -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center bg-gray-100 rounded-full p-0.5 text-xs font-bold border border-gray-200" role="group" aria-label="字體大小切換">
+                    <button type="button" onclick="setFontSize('base')" id="btn-font-base" class="px-2.5 py-1 rounded-full bg-brandGreen text-white transition">標準</button>
+                    <button type="button" onclick="setFontSize('lg')" id="btn-font-lg" class="px-2.5 py-1 rounded-full text-gray-600 hover:text-brandGreen transition">大</button>
+                    <button type="button" onclick="setFontSize('xl')" id="btn-font-xl" class="px-2.5 py-1 rounded-full text-gray-600 hover:text-brandGreen transition">特大</button>
+                </div>
+
+                <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-brandGreen hover:bg-brandGreenLight transition" aria-label="開啟選單">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 手機版側邊抽屜選單 -->
+    <div id="mobileDrawerBackdrop" class="fixed inset-0 bg-black/40 z-50 hidden transition-opacity" onclick="toggleMobileMenu(false)"></div>
+    <aside id="mobileDrawer" class="fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-cream">
+            <span class="font-bold text-brandGreen text-lg">手冊目錄導覽</span>
+            <button type="button" onclick="toggleMobileMenu(false)" class="p-2 rounded-full hover:bg-gray-200 text-gray-600" aria-label="關閉選單">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <nav class="p-4 flex flex-col gap-1.5 overflow-y-auto flex-1 font-medium">
+            <a href="#agenda" onclick="toggleMobileMenu(false)" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreenLight text-gray-800"><span>📅</span> 會議議程</a>
+            <a href="#about" onclick="toggleMobileMenu(false)" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreenLight text-gray-800"><span>🏡</span> 協會簡介與理事長</a>
+            <a href="#charter" onclick="toggleMobileMenu(false)" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreenLight text-gray-800"><span>📜</span> 組織章程（可搜尋）</a>
+            <a href="#proposals" onclick="toggleMobileMenu(false)" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreenLight text-gray-800"><span>🗳️</span> 提案討論區</a>
+            <a href="#report115" onclick="toggleMobileMenu(false)" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreenLight text-gray-800"><span>📋</span> 115年度工作報告</a>
+            <a href="#calendar116" onclick="toggleMobileMenu(false)" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreenLight text-gray-800"><span>🗓️</span> 116年度行事曆</a>
+            <a href="#finance" onclick="toggleMobileMenu(false)" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreenLight text-gray-800"><span>💰</span> 財務報表與捐款</a>
+            <a href="#members" onclick="toggleMobileMenu(false)" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreenLight text-gray-800"><span>👨‍👩‍👧‍👦</span> 會員名冊與小組查詢</a>
+        </nav>
+    </aside>
+
+    <!-- 主要內容區 -->
+    <main class="pt-20 pb-20 max-w-5xl mx-auto px-4 space-y-16">
+
+        <!-- 1. 首頁 / 會議議程 -->
+        <section id="agenda" class="scroll-mt-24 pt-2">
+            <!-- Hero 主視覺卡片 -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brandGreen via-[#265D49] to-[#1F4B3B] text-white p-6 sm:p-10 shadow-xl">
+                <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-brandOrange/20 blur-2xl"></div>
+                <div class="absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-brandRed/20 blur-2xl"></div>
+                
+                <div class="relative z-10 text-center space-y-4">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-sm font-medium text-amber-100">
+                        <span>🎉 116年度</span>
+                        <span class="w-1 h-1 rounded-full bg-amber-200"></span>
+                        <span>恭賀新禧・羊年洋洋得意</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-black tracking-wide leading-tight">
+                        福田家園關懷協會<br class="sm:hidden"> 會員大會
+                    </h1>
+                    <p class="text-emerald-100 text-sm sm:text-base max-w-xl mx-auto">
+                        社團法人高雄市福田家園關懷協會｜數位互動手冊
+                    </p>
+                    <!-- 資訊徽章 -->
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <div class="flex items-center gap-2 bg-white text-brandGreen px-4 py-2 rounded-2xl font-bold shadow-md text-sm sm:text-base">
+                            <span>📅</span> 2027/1/9 (六) 09:00–12:00
+                        </div>
+                        <a href="https://www.google.com/maps/search/?api=1&query=高雄市左營區崇實里活動中心" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 bg-brandOrange hover:bg-[#cf6b2e] text-white px-4 py-2 rounded-2xl font-bold shadow-md transition text-sm sm:text-base">
+                            <span>📍</span> 崇實里活動中心（導航）
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互動時間軸 -->
+            <div class="mt-8 bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-brandGreen/10">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-6">
+                    <h2 class="text-2xl font-black text-brandGreen flex items-center gap-2">
+                        <span class="w-2.5 h-7 rounded-full bg-brandOrange inline-block"></span>
+                        會議議程時間軸
+                    </h2>
+                    <span class="text-xs font-medium px-3 py-1 rounded-full bg-brandOrangeLight text-brandOrange">點擊 10:00–11:30 可切換分組活動</span>
+                </div>
+
+                <div class="relative border-l-4 border-brandGreen/20 ml-3 sm:ml-6 space-y-8 pl-6 sm:pl-8">
+                    <!-- 09:00-09:30 -->
+                    <div class="relative">
+                        <span class="absolute -left-[34px] sm:-left-[42px] top-1 w-5 h-5 rounded-full bg-brandGreen border-4 border-white shadow"></span>
+                        <div class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-brandGreenLight text-brandGreen mb-1">09:00 – 09:30</div>
+                        <h3 class="text-lg font-bold text-gray-900">報到（繳費 / 索取春聯）</h3>
+                        <p class="text-sm text-gray-600 mt-0.5">歡迎會員家庭蒞臨，領取新春春聯，並辦理年度會費繳交。</p>
+                    </div>
+
+                    <!-- 09:30-10:00 -->
+                    <div class="relative">
+                        <span class="absolute -left-[34px] sm:-left-[42px] top-1 w-5 h-5 rounded-full bg-brandOrange border-4 border-white shadow"></span>
+                        <div class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-brandOrangeLight text-brandOrange mb-1">09:30 – 10:00</div>
+                        <h3 class="text-lg font-bold text-gray-900">暖場活動（家庭一起參與）</h3>
+                        <p class="text-sm text-gray-600 mt-0.5">親子共同參與破冰暖場，開啟溫馨熱鬧的一天。</p>
+                    </div>
+
+                    <!-- 10:00-11:30 雙軌分組活動 -->
+                    <div class="relative">
+                        <span class="absolute -left-[34px] sm:-left-[42px] top-1 w-5 h-5 rounded-full bg-brandRed border-4 border-white shadow"></span>
+                        <div class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-brandRedLight text-brandRed mb-2">10:00 – 11:30｜分組活動</div>
+                        
+                        <!-- 切換 Tab -->
+                        <div class="inline-flex bg-gray-100 p-1 rounded-2xl mb-4 flex-wrap gap-1">
+                            <button type="button" onclick="switchAgendaTab('both')" id="tab-both" class="px-4 py-1.5 rounded-xl text-sm font-bold bg-brandGreen text-white shadow-sm transition">全部檢視</button>
+                            <button type="button" onclick="switchAgendaTab('parent')" id="tab-parent" class="px-4 py-1.5 rounded-xl text-sm font-bold text-gray-600 hover:text-brandGreen transition">👨 家長時間</button>
+                            <button type="button" onclick="switchAgendaTab('child')" id="tab-child" class="px-4 py-1.5 rounded-xl text-sm font-bold text-gray-600 hover:text-brandOrange transition">👧 孩子時間</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="agendaCards">
+                            <!-- 家長時間卡 -->
+                            <div id="card-parent" class="rounded-2xl bg-brandGreenLight/60 border border-brandGreen/20 p-5 space-y-3 fade-in">
+                                <div class="flex items-center gap-2 font-black text-brandGreen text-lg">
+                                    <span class="text-2xl">👨</span> 家長時間
+                                </div>
+                                <ul class="space-y-2 text-sm text-gray-800">
+                                    <li class="flex items-start gap-2">
+                                        <span class="font-bold text-brandGreen shrink-0">10:00–11:00</span>
+                                        <span>理事長報告 / 會員大會</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="font-bold text-brandGreen shrink-0">11:00–11:30</span>
+                                        <span>小組認識與分享</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- 孩子時間卡 -->
+                            <div id="card-child" class="rounded-2xl bg-brandOrangeLight/70 border border-brandOrange/30 p-5 space-y-3 fade-in">
+                                <div class="flex items-center gap-2 font-black text-brandOrange text-lg">
+                                    <span class="text-2xl">🍕</span> 孩子時間
+                                </div>
+                                <div class="text-sm text-gray-800 space-y-2">
+                                    <p><span class="font-bold text-brandOrange">10:00–11:30</span> 孩子做 pizza（一家一個 11 吋 pizza）</p>
+                                    <div class="flex flex-wrap gap-1.5 pt-1">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-white text-xs font-bold text-brandOrange border border-brandOrange/30">燻雞培根</span>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-white text-xs font-bold text-brandOrange border border-brandOrange/30">招牌三杯雞</span>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-white text-xs font-bold text-brandOrange border border-brandOrange/30">養生蔬食</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 bg-white/80 rounded-xl p-2.5 border border-brandOrange/20">
+                                        <strong>備註：</strong>手作 pizza 30 分鐘，烤 60 分鐘；全程會有志工陪伴孩子。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 11:30-12:00 -->
+                    <div class="relative">
+                        <span class="absolute -left-[34px] sm:-left-[42px] top-1 w-5 h-5 rounded-full bg-brandRed border-4 border-white shadow"></span>
+                        <div class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-brandRedLight text-brandRed mb-1">11:30 – 12:00</div>
+                        <h3 class="text-lg font-bold text-gray-900">抽獎活動（家庭一起參與）🎉</h3>
+                        <p class="text-sm text-gray-600 mt-0.5">全家大小一起迎接幸運好禮，圓滿畫下句點！</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 協會簡介 & 理事長的話 -->
+        <section id="about" class="scroll-mt-24 space-y-8">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-8 rounded-full bg-brandGreen inline-block"></span>
+                <h2 class="text-2xl sm:text-3xl font-black text-brandGreen">協會簡介與理事長的話</h2>
+            </div>
+
+            <!-- 協會簡介卡片 -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-brandGreen/10 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-4">
+                    <h3 class="text-xl font-black text-gray-900">高雄市社團法人福田家園關懷協會簡介</h3>
+                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-brandGreenLight text-brandGreen">114.12.26 正式成立</span>
+                </div>
+                <div class="space-y-4 text-gray-700 leading-relaxed">
+                    <p>
+                        本會由<strong class="text-brandGreen">自權會高雄分會</strong>轉銜而來，<strong>114.12.26 正式成立</strong>，我們深知<strong>就醫、就學、就業、就養</strong>為人生四大職事。孟子一書，開宗明義道：「養生、送死無憾王道之始也」，禮運大同篇亦云：「壯有所用，鰥寡、孤獨、廢疾者皆有所養」。說穿了，生存、發展為自古以來人類社會，賴以維繫的兩大支柱。此一法則適用於任何族群，當然弱勢族群亦同。
+                    </p>
+                    <p>
+                        身心障礙者（含自閉症），廣為台灣社會大眾熟悉進而接受，不過近二、三十年的事。他們有純真的心靈，但卻孤芳自賞，不諳溝通，也由於人際關係疏離，成年後患者，其就業之路尤其困頓，而目前許多家長大都年邁，身障兒未來終老問題已然成為我們心中揮之不去的夢魘。
+                    </p>
+                    <p>
+                        福田家園為地方性之社團法人機構，其宗旨在為身心障礙者（自閉症）及其親人建構一個友善環境，透過社群活動，彼此長時間的往來了解，進而朝向社區家園的成立，以避免身心障礙者（自閉症）於失怙後無所依靠。高雄地區家長們非常認同此理念，是以我們初期會務發展重點還是以建立社群為依歸，同時也在進行支持性就業工作，以及實踐未來成立社區居住（家園）的目的。
+                    </p>
+                </div>
+
+                <!-- 三大發展政策卡片 -->
+                <div class="pt-2">
+                    <p class="text-sm font-bold text-gray-500 mb-3">理監事會運作核心・本會三大發展政策</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="rounded-2xl bg-brandGreenLight/70 p-4 border border-brandGreen/20 text-center">
+                            <div class="text-3xl mb-2">🏛️</div>
+                            <div class="font-black text-brandGreen text-lg">建立制度</div>
+                            <p class="text-xs text-gray-600 mt-1">團隊運作勝過單打獨鬥，健全理監事會與會務規範。</p>
+                        </div>
+                        <div class="rounded-2xl bg-brandOrangeLight/70 p-4 border border-brandOrange/20 text-center">
+                            <div class="text-3xl mb-2">🌱</div>
+                            <div class="font-black text-brandOrange text-lg">年輕化</div>
+                            <p class="text-xs text-gray-600 mt-1">培養新血輪，吸引年輕會員參與，傳承愛與使命。</p>
+                        </div>
+                        <div class="rounded-2xl bg-brandRedLight/70 p-4 border border-brandRed/20 text-center">
+                            <div class="text-3xl mb-2">🤝</div>
+                            <div class="font-black text-brandRed text-lg">資源整合</div>
+                            <p class="text-xs text-gray-600 mt-1">串聯友好協會、基金會與社區力量，持之以恆。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 理事長的話 -->
+            <div class="bg-gradient-to-br from-white to-brandOrangeLight/40 rounded-3xl p-6 sm:p-8 shadow-md border border-brandOrange/20 space-y-6">
+                <div class="flex items-center gap-4 border-b border-brandOrange/20 pb-4">
+                    <div class="w-14 h-14 rounded-2xl bg-brandOrange text-white flex items-center justify-center font-black text-2xl shadow-sm shrink-0">
+                        侯
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-gray-900">理事長的話</h3>
+                        <p class="text-sm font-bold text-brandOrange">侯台琴 理事長</p>
+                    </div>
+                </div>
+
+                <blockquote class="text-gray-700 leading-relaxed space-y-3 border-l-4 border-brandOrange pl-4 italic">
+                    <p>一元復始萬象更新，又是一年新的開始，祝福大家羊年「洋洋得意」，時光如白駒過隙，轉眼間福田家園已成立滿周年，期間過程有艱辛、有困頓，也有人性上的挫折，感謝家長們的鼎力支持，雖幾經波折，總算趨於安定，個人不改初衷，孩子就養問題依舊是我們關心的重點，惟現階段社群發展還是核心，因為父母身心靈的健康，孩子的未來才有盼頭，資訊傳遞、家長新知獲得以及證照取得（例如基層教保員），都會有助於我們選擇孩子就養模式的憑藉。</p>
+                </blockquote>
+
+                <!-- 115年度已進行9項重點活動 -->
+                <div class="bg-white/90 rounded-2xl p-5 border border-gray-100">
+                    <h4 class="font-black text-brandGreen mb-3 flex items-center gap-2"><span>✨</span> 本會年度已進行的活動（9項重點）</h4>
+                    <ol class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-gray-700 list-decimal list-inside">
+                        <li>三回銀星料理</li>
+                        <li>旅遊療癒三次</li>
+                        <li>五月溫馨母親節感恩大會</li>
+                        <li>受邀參加春陽協會舉辦之園遊會</li>
+                        <li>10/17 天主教為生命而走活動（協辦，近五十人參與）</li>
+                        <li>11/14 與心路好天天合辦，聘請林素貞老師與家長進行自閉兒教育研討會</li>
+                        <li>11/8–10 花東三日遊（計 30 人參加）</li>
+                        <li>11/29 舉辦茂林賞蝶 & 美濃拔蘿蔔 & 旗山老街行遊覽車一日遊</li>
+                        <li>理監事人員參訪磐石基金會於里港的飛揚天使山莊</li>
+                    </ol>
+                </div>
+
+                <!-- 未來工作計畫與展望 -->
+                <div class="bg-white/90 rounded-2xl p-5 border border-gray-100 space-y-3">
+                    <h4 class="font-black text-brandOrange flex items-center gap-2"><span>🚀</span> 未來工作計畫與展望</h4>
+                    <div class="space-y-2.5 text-sm text-gray-700">
+                        <div class="flex gap-2.5"><span class="w-6 h-6 rounded-full bg-brandOrangeLight text-brandOrange font-bold flex items-center justify-center shrink-0">1</span><p><strong>家庭關懷：</strong>所有會員分成九個小組，由理監事群擔任小組長，凡有關活動資訊傳達以及組員需求做關懷與協助處理。協會提供<strong>每組兩千元</strong>的組員交誼費。</p></div>
+                        <div class="flex gap-2.5"><span class="w-6 h-6 rounded-full bg-brandOrangeLight text-brandOrange font-bold flex items-center justify-center shrink-0">2</span><p><strong>年度預算執行：</strong>編列 116 年度會務活動計畫與預算，照表執行（詳年度計畫）。</p></div>
+                        <div class="flex gap-2.5"><span class="w-6 h-6 rounded-full bg-brandOrangeLight text-brandOrange font-bold flex items-center justify-center shrink-0">3</span><p><strong>整合資源服務會員：</strong>與愛家愛寶貝（每月兩回週六下午家長與孩子帶動唱&餐敘）、天主教單國璽基金會（銀星料理）、春陽協會、崇實里等密切合作。</p></div>
+                        <div class="flex gap-2.5"><span class="w-6 h-6 rounded-full bg-brandOrangeLight text-brandOrange font-bold flex items-center justify-center shrink-0">4</span><p><strong>支持性就業：</strong>本會支助由會員高凰娥組建愛心商店，名為<strong>「日常星站」</strong>，期待未來能開花結果，成就孩子最大的可能。</p></div>
+                        <div class="flex gap-2.5"><span class="w-6 h-6 rounded-full bg-brandOrangeLight text-brandOrange font-bold flex items-center justify-center shrink-0">5</span><p><strong>培養新血輪：</strong>本會成員五十歲以上者占多數，對組織長期發展實屬不利，引進年輕會員為當務之急。</p></div>
+                    </div>
+                </div>
+
+                <p class="text-sm text-gray-700 leading-relaxed bg-brandGreenLight/50 rounded-2xl p-4 border border-brandGreen/15">
+                    最後我要強調的是，<strong>「千里之行、始於足下」</strong>，一步一腳印、穩扎穩打才是正道。協會目前的經營理念，是以社群鞏固、整合資源、資訊傳遞以及協助支持性就業為主，我們深知孩子未來終老的模式有多樣化，每個家庭與孩子都有不同的條件與需求，家園與在地老化是許多人嚮往的模式，但我們也不可排除機構選項，畢竟我們不是社會福利國家，理想非常豐滿，現實卻很骨感，讓我們<strong>快樂活在當下，徐圖未來吧！</strong>
+                </p>
+            </div>
+        </section>
+
+        <!-- 3. 組織章程（可搜尋 + 手風琴折疊） -->
+        <section id="charter" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-8 rounded-full bg-brandGreen inline-block"></span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-brandGreen">組織章程</h2>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-1 ml-4">高雄市福田家園關懷協會章程（114 年 12 月 26 日經本會成立大會通過）</p>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="toggleAllCharter(true)" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-brandGreen text-gray-700 transition">全部展開</button>
+                    <button type="button" onclick="toggleAllCharter(false)" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-brandGreen text-gray-700 transition">全部收合</button>
+                </div>
+            </div>
+
+            <!-- 搜尋框 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-brandGreen/15 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                <div class="relative flex-1">
+                    <svg class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="charterSearch" oninput="filterCharter()" placeholder="搜尋章程關鍵字（例如：會費、視訊、理事長、表決）..." class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brandGreen/40 focus:border-brandGreen text-sm">
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                    <button type="button" onclick="quickSearchCharter('會費')" class="px-2.5 py-1.5 rounded-lg bg-brandGreenLight text-brandGreen font-medium hover:bg-brandGreen hover:text-white transition">會費</button>
+                    <button type="button" onclick="quickSearchCharter('視訊')" class="px-2.5 py-1.5 rounded-lg bg-brandGreenLight text-brandGreen font-medium hover:bg-brandGreen hover:text-white transition">視訊</button>
+                    <button type="button" onclick="quickSearchCharter('理事長')" class="px-2.5 py-1.5 rounded-lg bg-brandGreenLight text-brandGreen font-medium hover:bg-brandGreen hover:text-white transition">理事長</button>
+                    <button type="button" onclick="quickSearchCharter('表決')" class="px-2.5 py-1.5 rounded-lg bg-brandGreenLight text-brandGreen font-medium hover:bg-brandGreen hover:text-white transition">表決</button>
+                    <button type="button" onclick="quickSearchCharter('')" class="px-2.5 py-1.5 rounded-lg bg-gray-100 text-gray-600 font-medium hover:bg-gray-200 transition">清除</button>
+                </div>
+            </div>
+            <div id="charterSearchResult" class="text-xs font-bold text-brandOrange hidden"></div>
+
+            <!-- 章程手風琴容器（由 JS 渲染完整 39 條） -->
+            <div id="charterAccordion" class="space-y-3"></div>
+        </section>
+
+        <!-- 4. 提案討論區 -->
+        <section id="proposals" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-8 rounded-full bg-brandRed inline-block"></span>
+                <h2 class="text-2xl sm:text-3xl font-black text-brandGreen">提案討論區</h2>
+            </div>
+            <p class="text-sm text-gray-600">您可以在下方記錄個人的「模擬表決狀態」與「會議筆記」，資料會自動保存在您的手機/電腦瀏覽器中（僅供個人參考）。</p>
+
+            <div id="proposalsContainer" class="grid grid-cols-1 gap-5">
+                <!-- 由 JS 渲染三大議案並綁定 localStorage -->
+            </div>
+        </section>
+
+        <!-- 5. 115年度工作報告（附件一） -->
+        <section id="report115" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-8 rounded-full bg-brandOrange inline-block"></span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-brandGreen">115 年度工作報告（附件一）</h2>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-white border border-gray-200 text-gray-600 self-start">共 16 場年度活動回顧</span>
+            </div>
+
+            <!-- 分類篩選標籤 -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="reportFilters">
+                <button type="button" onclick="filterReport('all')" data-cat="all" class="filter-btn shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-brandGreen text-white shadow-sm transition">全部 (16)</button>
+                <button type="button" onclick="filterReport('travel')" data-cat="travel" class="filter-btn shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-gray-700 border border-gray-200 hover:border-brandGreen transition">旅遊療癒</button>
+                <button type="button" onclick="filterReport('cooking')" data-cat="cooking" class="filter-btn shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-gray-700 border border-gray-200 hover:border-brandGreen transition">銀星料理</button>
+                <button type="button" onclick="filterReport('festival')" data-cat="festival" class="filter-btn shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-gray-700 border border-gray-200 hover:border-brandGreen transition">節慶與公益合作</button>
+            </div>
+
+            <div id="reportTimeline" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </section>
+
+        <!-- 6. 116年度行事曆（附件二，2027年） -->
+        <section id="calendar116" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-8 rounded-full bg-brandGreen inline-block"></span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-brandGreen">116 年度行事曆（附件二）</h2>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-brandOrangeLight text-brandOrange self-start">點擊月份卡片可展開預算與詳細備註</span>
+            </div>
+
+            <!-- 半年與類型切換 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between gap-4">
+                <div class="inline-flex bg-gray-100 p-1 rounded-xl self-start">
+                    <button type="button" onclick="setCalHalf('all')" id="cal-half-all" class="px-3.5 py-1.5 rounded-lg text-sm font-bold bg-brandGreen text-white shadow-sm transition">全年</button>
+                    <button type="button" onclick="setCalHalf('h1')" id="cal-half-h1" class="px-3.5 py-1.5 rounded-lg text-sm font-bold text-gray-600 hover:text-brandGreen transition">上半年</button>
+                    <button type="button" onclick="setCalHalf('h2')" id="cal-half-h2" class="px-3.5 py-1.5 rounded-lg text-sm font-bold text-gray-600 hover:text-brandGreen transition">下半年</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setCalType('all')" data-ctype="all" class="ctype-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brandOrange text-white transition">全部類型</button>
+                    <button type="button" onclick="setCalType('meeting')" data-ctype="meeting" class="ctype-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">理監事會</button>
+                    <button type="button" onclick="setCalType('cooking')" data-ctype="cooking" class="ctype-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">銀星料理</button>
+                    <button type="button" onclick="setCalType('travel')" data-ctype="travel" class="ctype-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">旅遊與戶外</button>
+                    <button type="button" onclick="setCalType('talk')" data-ctype="talk" class="ctype-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">座談與節慶</button>
+                </div>
+            </div>
+
+            <div id="calendarGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- 由 JS 渲染 1-12 月卡片 -->
+            </div>
+
+            <!-- 底部備註卡 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 p-5 text-sm text-amber-900">
+                    <div class="font-black text-base mb-1 flex items-center gap-2"><span>👨‍🍳</span> 銀星料理活動設計宗旨</div>
+                    <p>銀星料理活動設計為培養孩子社交能力暨主動參與簡單料理學習，每個家庭皆有機會參加。</p>
+                </div>
+                <div class="rounded-2xl bg-brandGreenLight/70 border border-brandGreen/20 p-5 text-sm text-gray-800">
+                    <div class="font-black text-base text-brandGreen mb-1 flex items-center gap-2"><span>💼</span> 年度預算說明</div>
+                    <p><strong>協會收入：</strong>會費 + 奉獻</p>
+                    <p><strong>協會支出：</strong>活動費 + 會員關懷費 1 人 600 元/水果 + 急難補助費</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. 財務透明專區（附件三～六 & 愛心捐款資訊） -->
+        <section id="finance" class="scroll-mt-24 space-y-8">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-8 rounded-full bg-brandRed inline-block"></span>
+                <h2 class="text-2xl sm:text-3xl font-black text-brandGreen">財務透明專區與捐款資訊</h2>
+            </div>
+
+            <!-- 附件三、四、五 待補卡片 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="rounded-2xl bg-white p-5 shadow-sm border-2 border-dashed border-amber-300 text-center space-y-2">
+                    <div class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">待補</div>
+                    <h3 class="font-bold text-gray-900">附件三、損益表</h3>
+                    <p class="text-xs text-gray-500">本表資料尚未提供，後續補件或現場發放紙本。</p>
+                </div>
+                <div class="rounded-2xl bg-white p-5 shadow-sm border-2 border-dashed border-amber-300 text-center space-y-2">
+                    <div class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">待補</div>
+                    <h3 class="font-bold text-gray-900">附件四、收支平衡表</h3>
+                    <p class="text-xs text-gray-500">本表資料尚未提供，後續補件或現場發放紙本。</p>
+                </div>
+                <div class="rounded-2xl bg-white p-5 shadow-sm border-2 border-dashed border-amber-300 text-center space-y-2">
+                    <div class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">待補</div>
+                    <h3 class="font-bold text-gray-900">附件五、資產負債表</h3>
+                    <p class="text-xs text-gray-500">本表資料尚未提供，後續補件或現場發放紙本。</p>
+                </div>
+            </div>
+
+            <!-- 附件六、115年捐款明細與圖表 -->
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-brandGreen/10 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-4">
+                    <div>
+                        <h3 class="text-xl font-black text-gray-900">附件六、115年1月至12月捐款明細表</h3>
+                        <p class="text-xs text-gray-500 mt-1">感謝所有善心團體與個人對福田家園的鼎力支持</p>
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <span class="px-3 py-1.5 rounded-xl bg-brandGreenLight text-brandGreen text-xs font-black">現金合計：860,500 元</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-brandOrangeLight text-brandOrange text-xs font-black">禮券合計：3,000 元</span>
+                    </div>
+                </div>
+
+                <!-- 圖表區塊 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                    <div class="md:col-span-2 h-60 relative">
+                        <canvas id="donationChart"></canvas>
+                    </div>
+                    <div class="bg-cream rounded-2xl p-4 text-sm space-y-2 border border-gray-200/70">
+                        <div class="font-bold text-brandGreen">📊 現金捐款結構摘要</div>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            115 年度現金捐款共 <strong>860,500 元</strong>，其中主要來自「社團法人中華民國自閉症權益促進會」轉銜與支持（793,700 元，約占 92.2%），其餘企業與個人善款合計 66,800 元；另獲全聯禮券物資 3,000 元。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 搜尋與排序工具列 -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <input type="text" id="donationSearch" oninput="renderDonations()" placeholder="搜尋捐款人姓名或單位..." class="flex-1 px-4 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brandGreen/40">
+                    <select id="donationSort" onchange="renderDonations()" class="px-4 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brandGreen/40">
+                        <option value="default">預設順序（手冊順序）</option>
+                        <option value="desc">金額：高 → 低</option>
+                        <option value="asc">金額：低 → 高</option>
+                    </select>
+                </div>
+
+                <!-- 明細表格 -->
+                <div class="overflow-x-auto rounded-2xl border border-gray-200">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-brandGreen text-white text-xs sm:text-sm">
+                            <tr>
+                                <th class="px-4 py-3 font-bold">#</th>
+                                <th class="px-4 py-3 font-bold">捐款人 / 單位</th>
+                                <th class="px-4 py-3 font-bold text-right">金額 / 物資</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donationTableBody" class="divide-y divide-gray-100 bg-white">
+                            <!-- 由 JS 渲染 -->
+                        </tbody>
+                        <tfoot class="bg-gray-50 font-black text-gray-900 border-t-2 border-brandGreen/20">
+                            <tr>
+                                <td colspan="2" class="px-4 py-3">捐款合計（現金）</td>
+                                <td class="px-4 py-3 text-right text-brandGreen">NT$ 860,500</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="px-4 py-3">捐款合計（禮券）</td>
+                                <td class="px-4 py-3 text-right text-brandOrange">NT$ 3,000</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 愛心捐款資訊卡 -->
+            <div class="rounded-3xl bg-gradient-to-br from-brandOrange to-[#C86022] text-white p-6 sm:p-8 shadow-lg">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <div class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold">❤ 愛心捐款資訊</div>
+                        <h3 class="text-2xl font-black">社團法人高雄市福田家園關懷協會</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 text-sm">
+                            <div class="bg-white/15 rounded-xl px-3 py-2">
+                                <div class="text-orange-100 text-xs">郵局代號</div>
+                                <div class="font-black text-lg">700</div>
+                            </div>
+                            <div class="bg-white/15 rounded-xl px-3 py-2">
+                                <div class="text-orange-100 text-xs">局號</div>
+                                <div class="font-black text-lg">0101233</div>
+                            </div>
+                            <div class="bg-white/15 rounded-xl px-3 py-2 col-span-2 sm:col-span-1">
+                                <div class="text-orange-100 text-xs">帳號</div>
+                                <div class="font-black text-lg">1775674</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2 shrink-0">
+                        <button type="button" onclick="copyText('01012331775674', '已複製完整局帳號：0101233-1775674')" class="px-6 py-3 rounded-2xl bg-white text-brandOrange font-black shadow-md hover:bg-orange-50 transition active:scale-95">
+                            📋 一鍵複製帳號
+                        </button>
+                        <button type="button" onclick="copyText('社團法人高雄市福田家園關懷協會', '已複製戶名')" class="px-6 py-2 rounded-2xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition">
+                            複製戶名
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. 全體會員名冊與小組名單（附件七） -->
+        <section id="members" class="scroll-mt-24 space-y-6">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-8 rounded-full bg-brandGreen inline-block"></span>
+                <h2 class="text-2xl sm:text-3xl font-black text-brandGreen">全體會員名冊與小組名單（附件七）</h2>
+            </div>
+
+            <!-- 理監事幹部名片牆 -->
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-brandGreen/10 space-y-5">
+                <h3 class="text-lg font-black text-gray-900">116 年度理監事幹部名單</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="rounded-2xl bg-brandRedLight/60 border border-brandRed/20 p-4">
+                        <div class="text-xs font-bold text-brandRed mb-1">理事長</div>
+                        <div class="font-black text-xl text-gray-900">侯台琴</div>
+                    </div>
+                    <div class="rounded-2xl bg-brandGreenLight/60 border border-brandGreen/20 p-4">
+                        <div class="text-xs font-bold text-brandGreen mb-1">監事（2人）</div>
+                        <div class="font-bold text-gray-900 text-sm leading-relaxed">張美英（常務監事）、江學輝</div>
+                    </div>
+                    <div class="rounded-2xl bg-brandOrangeLight/60 border border-brandOrange/20 p-4 md:col-span-3">
+                        <div class="text-xs font-bold text-brandOrange mb-1">理事（10人）</div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">陳美智</span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">李麗卿</span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">邱清花</span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">林秀滿</span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">楊雪如</span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">邵玲娣</span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">陳聖孜</span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">周子為</span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">陳明顯</span>
+                            <span class="px-3 py-1 rounded-full bg-white text-sm font-bold text-gray-800 shadow-sm">賴姿華</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 「我是第幾組？」快速查詢 -->
+            <div class="bg-gradient-to-r from-brandGreen to-[#245A46] rounded-3xl p-5 sm:p-6 text-white shadow-md space-y-3">
+                <div class="flex items-center gap-2 font-black text-lg">
+                    <span>🔍</span> 我是第幾組？快速查詢
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="groupSearchInput" oninput="filterGroups()" placeholder="請輸入您的姓名（組長或組員皆可）..." class="flex-1 px-4 py-3 rounded-xl text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-brandOrange">
+                    <button type="button" onclick="clearGroupSearch()" class="px-5 py-3 rounded-xl bg-white/20 hover:bg-white/30 font-bold text-sm transition shrink-0">清除</button>
+                </div>
+                <div id="groupSearchFeedback" class="text-sm font-bold text-amber-200 hidden"></div>
+            </div>
+
+            <!-- 9個小組名單卡片 -->
+            <div id="groupsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-brandGreen text-emerald-100 py-8 px-4 text-center text-sm">
+        <div class="max-w-5xl mx-auto space-y-2">
+            <div class="font-bold text-white text-base">社團法人高雄市福田家園關懷協會</div>
+            <p class="text-xs text-emerald-200">116 年度會員大會數位互動手冊｜祝福大家 闔家圓滿・羊年洋洋得意</p>
+        </div>
+    </footer>
+
+    <!-- 返回頂部浮動按鈕 -->
+    <button type="button" id="backToTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="fixed bottom-6 right-5 z-40 w-12 h-12 rounded-full bg-brandOrange text-white shadow-xl flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 hover:bg-[#cf6b2e] hover:scale-110 active:scale-95" aria-label="返回頂部">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
+        </svg>
+    </button>
+
+    <!-- Toast 通知訊息 -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+        已複製
+    </div>
+
+    <script>
+        /* ============================
+         * 全局控制：字體大小、選單、Toast、返回頂部
+         * ============================ */
+        function setFontSize(size) {
+            const html = document.documentElement;
+            html.classList.remove('font-lg', 'font-xl');
+            ['base', 'lg', 'xl'].forEach(s => {
+                const btn = document.getElementById(`btn-font-${s}`);
+                btn.classList.remove('bg-brandGreen', 'text-white');
+                btn.classList.add('text-gray-600');
+            });
+            if (size === 'lg') html.classList.add('font-lg');
+            if (size === 'xl') html.classList.add('font-xl');
+            const activeBtn = document.getElementById(`btn-font-${size}`);
+            activeBtn.classList.add('bg-brandGreen', 'text-white');
+            activeBtn.classList.remove('text-gray-600');
+            localStorage.setItem('futian_font_size', size);
+        }
+
+        function toggleMobileMenu(open) {
+            const drawer = document.getElementById('mobileDrawer');
+            const backdrop = document.getElementById('mobileDrawerBackdrop');
+            if (open) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => drawer.classList.remove('translate-x-full'), 10);
+            } else {
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => backdrop.classList.add('hidden'), 250);
+            }
+        }
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => toggleMobileMenu(true));
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2400);
+        }
+
+        function copyText(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('複製失敗，請手動選取文字');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('backToTopBtn');
+            if (window.scrollY > 300) {
+                btn.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                btn.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        /* ============================
+         * 1. 議程分組 Tab 切換
+         * ============================ */
+        function switchAgendaTab(mode) {
+            ['both', 'parent', 'child'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-brandGreen', 'text-white', 'shadow-sm');
+                btn.classList.add('text-gray-600');
+            });
+            const active = document.getElementById(`tab-${mode}`);
+            active.classList.add('bg-brandGreen', 'text-white', 'shadow-sm');
+            active.classList.remove('text-gray-600');
+
+            const pCard = document.getElementById('card-parent');
+            const cCard = document.getElementById('card-child');
+            const grid = document.getElementById('agendaCards');
+
+            if (mode === 'both') {
+                grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+                pCard.classList.remove('hidden');
+                cCard.classList.remove('hidden');
+            } else if (mode === 'parent') {
+                grid.className = 'grid grid-cols-1 gap-4';
+                pCard.classList.remove('hidden');
+                cCard.classList.add('hidden');
+            } else {
+                grid.className = 'grid grid-cols-1 gap-4';
+                pCard.classList.add('hidden');
+                cCard.classList.remove('hidden');
+            }
+        }
+
+        /* ============================
+         * 3. 組織章程完整資料（39條）
+         * ============================ */
+        const charterData = [
+            {
+                chapter: '第一章 總則（第一條～第五條）',
+                articles: [
+                    '第一條 本會名稱為高雄市福田家園關懷協會(以下簡稱本會)。',
+                    '第二條 本會為依法設立，以非營利為目的之社會團體，以協助身心障礙者(自閉症)在就醫、就學、就業與就養過程中獲得支持，建立友善共融的社區照顧體系為宗旨，與政府及民間團體合作，打造多元的照顧支持系統，共創幸福家園。',
+                    '第三條 本會之任務如下：\n一、建置資訊交流平台：透過網路整合感言分享、活動通知、法律扶助、就業諮詢及醫護支援等全人關懷資訊，促進家庭與社區互動。\n二、落實CRPD精神與建構共融社區：以人權為核心，推動身心障礙者與銀髮族健康樂活，結合社區資源營造尊重、多元、友善的共融環境。\n三、推動健康與共融發展：為身心障礙者與銀髮族辦理文康、休閒及健康養生課程，延緩失能與預防失智，同時推動全齡才藝與品格教育活動，促進身心平衡與共融成長。\n四、發展教育與技能培訓：協助身心障礙者學習專業技能，提升就業力與社會適應能力。\n五、推廣公益與政策宣導：整合政府與民間資源，辦理慈善關懷行動，並配合政府推廣社會福利政策與相關資訊。\n六、規劃雙老支持方案：推動財產信託與監察制度，完善長期照顧與生活保障，協助家庭安心面對雙老議題。本會辦理前項各款任務時，悉依相關法令規定辦理。',
+                    '第四條 本會以高雄市行政區域為組織區域。',
+                    '第五條 本會會址設於高雄市，並得報經主管機關核准設分支機構。'
+                ]
+            },
+            {
+                chapter: '第二章 會員（第六條～第十二條）',
+                articles: [
+                    '第六條 本會會員分別下列三種：\n一、個人會員：凡贊同本會宗旨、設籍或工作於本市、須成年，具有自閉症及心智障礙者之家長或主要照顧者資格，填具入會申請書，經理事會審查通過，並繳納入會費及常年會費後，為個人會員。\n二、贊助會員：凡贊同本會宗旨，填具入會申請書，經理事會通過，並繳納入會費及常年會費後，為贊助會員。\n三、榮譽會員：贊同本會宗旨，具民代、企業主、社會福利相關之退休人員、資深醫療從業人員或其他與自閉症及身心障礙相關具有代表性之從業人員等，填具入會申請書，經理事會通過，為榮譽會員。',
+                    '第七條 會員（會員代表）有表決權、選舉權、被選舉權與罷免權。每一會員（會員代表）為一權。贊助會員、榮譽會員，無前項權利。',
+                    '第八條 會員（會員代表）有遵守本會章程、決議，及繳納會費之義務。會員未繳納會費者，不得享有會員權利，連續2年未納會費者，視為自動退會。會員經出會、退會或停權處分，如欲申請復會或復權時，除有正當理由經理事會審核通過者外，應繳清前所積欠之會費。',
+                    '第九條 會員（會員代表）有違反法令、章程或不遵守會員（會員代表）大會決議時，得經理事會決議，予以警告或停權處分，其危害團體情節重大者，得經會員（會員代表）大會決議予以除名。',
+                    '第十條 會員有下列情事之一者，為出會：\n一、死亡。 二、喪失會員資格者。 三、經會員（會員代表）大會決議除名者。',
+                    '第十一條 會員得以書面並敘明理由向本會聲明退會。',
+                    '第十二條 會員經出會或退會，已繳納之各項費用如有退費之需要，應由理事會訂定退費原則，提經會員（會員代表）大會通過後行之。'
+                ]
+            },
+            {
+                chapter: '第三章 組織及職權（第十三條～第二十六條）',
+                articles: [
+                    '第十三條 本會以會員（會員代表）大會為最高權力機構；理事會為執行機構，並於會員（會員代表）大會閉會期間依會員(代表)大會之決議代行其職權；監事會為監察機構。',
+                    '第十四條 會員（會員代表）大會之職權如下：\n一、訂定與變更章程。二、選舉或罷免理事、監事。三、議決入會費、常年會費之數額及方式。四、議決年度工作計畫、報告及預算、決算。五、議決會員（會員代表）之除名處分。六、議決財產之處分。七、議決團體之解散。八、與會員權利義務有關之其他重大事項之議決。前項第八款重大事項之範圍由理事會定之。',
+                    '第十五條 本會置理事9人、監事3人，由會員（會員代表）選舉之，分別成立理事會、監事會。選舉前項理事、監事時，得同時選出候補理事2人、候補監事1人，遇理事、監事出缺時，依序遞補，以補足原任者餘留之任期為限。理事、監事、候補理事、候補監事之當選名次，依得票多寡為序，票數相同時，以抽籤定之。理事、監事之選舉得採用通訊選舉。',
+                    '第十六條 理事會之職權如下：\n一、議決會員（會員代表）大會之召開事項。二、審定會員（會員代表）之資格。三、選舉或罷免常務理事、理事長。四、議決理事、常務理事或理事長之辭職。五、聘免工作人員。六、擬定年度工作計畫、報告及預算、決算。七、會址之設置及異動。八、得提出下一屆理事、監事候選人參考名單。九、其他應執行事項。',
+                    '第十七條 理事會置常務理事3人，由理事互選之，並由理事就常務理事中選舉一人為理事長。理事長對內綜理會務，對外代表本會，並擔任會員（會員代表）大會、理事會主席。理事長應視會務需要到會辦公，其因故不能執行職務時，應指定常務理事一人代理之，不能指定時，由常務理事互推一人代理之。',
+                    '第十八條 監事會之職權如下：\n一、監察理事會工作之執行。二、審核年度決算。三、選舉或罷免常務監事。四、議決監事或常務監事之辭職。五、其他應監察事項。',
+                    '第十九條 監事會置常務監事1人，由監事互選之，監察日常會務，並擔任監事會主席。',
+                    '第二十條 理事、監事之任期3年，連選得連任。理事長之連任以一次為限。理事、監事之任期自召開本屆第一次理事會之日起計算。',
+                    '第二十一條 理事、監事均為無給職。',
+                    '第二十二條 理事、監事有下列情事之一者，應即解任：\n一、喪失會員（會員代表）資格者。二、因故辭職經理事會或監事會決議通過者。三、被罷免或撤免者。四、受停權處分期間逾任期二分之一者。',
+                    '第二十三條 本會置總幹事一人，其他工作人員若干人，由理事會通過後聘（僱）之，解聘（僱）時亦同。',
+                    '第二十四條 本會選任職員不得兼任工作人員。',
+                    '第二十五條 本會得設各種委員會、小組或其他內部作業組織，其組織簡則經理事會通過後施行，變更時亦同。',
+                    '第二十六條 本會得由理事會聘請名譽理事長1人，顧問5人，其聘期與理事、監事之任期同。'
+                ]
+            },
+            {
+                chapter: '第四章 會議（第二十七條～第三十二條）',
+                articles: [
+                    '第二十七條 會員（會員代表）大會，分定期會議與臨時會議二種，由理事長召集。定期會議每年召開一次；臨時會議於理事會認為必要，或經會員（會員代表）五分之一以上之請求，或監事會函請召集時召開之。本會辦理法人登記後，臨時會議由會員（會員代表）請求召開時，經會員（會員代表）十分之一以上之請求召開之。會員（會員代表）大會得以視訊會議或其他經中央主管機關公告之方式召集之，簽到及表決方式則配合電子化設備功能辦理。但涉及選舉、補選、罷免事項，應以實體集會方式辦理。',
+                    '第二十八條 會員（會員代表）不能親自出席會員（會員代表）大會時，得以書面委託其他會員（會員代表）代理，每一會員（會員代表）以代理一人為限。',
+                    '第二十九條 會員（會員代表）大會之決議，以會員（會員代表）過半數之出席，出席人數過半數或較多數之同意行之。但下列事項決議以出席人數三分之二以上同意行之：一、章程之訂定與變更。二、會員（會員代表）之除名。三、理事、監事之罷免。四、財產之處分。五、團體之解散。六、其他與會員權利義務有關之重大事項。本會辦理法人登記後，章程之變更以出席人數四分之三以上之同意或全體會員三分之二以上書面之同意行之。',
+                    '第三十條 理事會每6個月召開一次，監事會每6個月召開一次，必要時得召開聯席會議或臨時會議。前項會議之決議，各以理事、監事過半數之出席，出席人數過半數或較多數之同意行之。理事會議、監事會議及理監事聯席會議得以視訊會議或其他經中央主管機關公告之方式召集之，但涉及選舉、補選、罷免事項，應以實體集會方式辦理。',
+                    '第三十一條 理事、監事應出席理事、監事會議。理事會、監事會不得委託出席；理事、監事連續二次無故缺席理事會、監事會者，視同辭職。',
+                    '第三十二條 本會應於召開會員（會員代表）大會十五日前、或召開理事會、監事會、理事監事聯席會議七日前將會議種類、時間、地點及議程以書面通知各應出席人員。會員（會員代表）大會紀錄於閉會後三十日內函報主管機關備查。'
+                ]
+            },
+            {
+                chapter: '第五章 經費及會計（第三十三條～第三十六條）',
+                articles: [
+                    '第三十三條 本會經費來源如下：\n一、入會費：會員入會時應一次繳納新台幣 500 元。\n二、常年會費：新台幣 1,000 元。\n三、事業費。\n四、會員捐款。\n五、委託收益。\n六、基金及其孳息。\n七、其他收入。',
+                    '第三十四條 本會會計年度自每年一月一日起至十二月三十一日止。',
+                    '第三十五條 本會於會計年度開始前由理事會編制年度工作計畫及收支預算表，並於會計年度終了後三個月內由理事會編造上年度工作報告、會計報告，連同當年度工作計畫、收支預算表，提經會員（會員代表）大會通過後，報請主管機關備查。因故未能如期召開會員（會員代表）大會者，可先經理事會及監事會或理監事聯席會議通過，事後提報大會追認後，再報請主管機關備查。',
+                    '第三十六條 本會於解散後，剩餘財產歸屬所在地之地方自治團體或主管機關指定之機關團體所有。'
+                ]
+            },
+            {
+                chapter: '第六章 附則（第三十七條～第三十九條）',
+                articles: [
+                    '第三十七條 本章程未規定事項，悉依有關法令規定辦理。',
+                    '第三十八條 本會辦事細則，由理事會訂定之。',
+                    '第三十九條 本章程經會員（會員代表）大會通過，報經主管機關核備後施行，變更時亦同。'
+                ]
+            }
+        ];
+
+        function escapeRegExp(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function highlightText(text, query) {
+            if (!query) return text.replace(/\n/g, '<br>');
+            const regex = new RegExp(`(${escapeRegExp(query)})`, 'gi');
+            return text.replace(regex, '<mark class="highlight">$1</mark>').replace(/\n/g, '<br>');
+        }
+
+        function renderCharter(query = '', forceOpenAll = null) {
+            const container = document.getElementById('charterAccordion');
+            const resBox = document.getElementById('charterSearchResult');
+            let matchCount = 0;
+
+            container.innerHTML = charterData.map((sec, idx) => {
+                const matchedArticles = sec.articles.filter(a => !query || a.includes(query));
+                if (query && matchedArticles.length === 0) return '';
+                matchCount += matchedArticles.length;
+                const isOpen = forceOpenAll !== null ? forceOpenAll : (query ? true : idx === 0);
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-brandGreen/15 overflow-hidden">
+                        <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden'); this.querySelector('svg').classList.toggle('rotate-180')" class="w-full px-5 py-4 text-left flex items-center justify-between gap-2 bg-brandGreenLight/40 hover:bg-brandGreenLight/80 transition font-black text-brandGreen">
+                            <span>${sec.chapter}</span>
+                            <svg class="w-5 h-5 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div class="p-5 space-y-3 text-sm text-gray-700 leading-relaxed ${isOpen ? '' : 'hidden'}">
+                            ${(query ? matchedArticles : sec.articles).map(a => `<div class="border-b border-gray-100 last:border-0 pb-3 last:pb-0">${highlightText(a, query)}</div>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (query) {
+                resBox.classList.remove('hidden');
+                resBox.textContent = matchCount > 0 ? `搜尋「${query}」共找到 ${matchCount} 條相關條文` : `找不到包含「${query}」的條文`;
+            } else {
+                resBox.classList.add('hidden');
+            }
+        }
+
+        function filterCharter() {
+            const q = document.getElementById('charterSearch').value.trim();
+            renderCharter(q);
+        }
+
+        function quickSearchCharter(keyword) {
+            document.getElementById('charterSearch').value = keyword;
+            renderCharter(keyword);
+        }
+
+        function toggleAllCharter(open) {
+            const q = document.getElementById('charterSearch').value.trim();
+            renderCharter(q, open);
+        }
+
+        /* ============================
+         * 4. 提案討論區（localStorage 記憶）
+         * ============================ */
+        const proposals = [
+            {
+                id: 'p1',
+                title: '議題一',
+                proposer: '第一屆理事會',
+                subject: '擬請同意 116 年度福田家園活動計畫與預算',
+                desc: '詳如 116 年工作計畫（請參閱附件二 116 年度行事曆）。',
+                linkText: '查看附件二：116 年度行事曆',
+                linkHref: '#calendar116'
+            },
+            {
+                id: 'p2',
+                title: '議題二',
+                proposer: '第一屆理事會',
+                subject: '擬請同意支助成立愛心商店「日常星站」，以提供星兒支持性就業',
+                desc: '請日常星站負責人高凰娥說明。',
+                linkText: '查看理事長展望說明',
+                linkHref: '#about'
+            },
+            {
+                id: 'p3',
+                title: '議題三',
+                proposer: '第一屆理事會',
+                subject: '擬請審查本會 115 年度財務決算表',
+                desc: '詳見損益、資產負債 & 試算表（附件三～五目前標示待補，附件六捐款明細已數位化）。',
+                linkText: '查看財務透明專區',
+                linkHref: '#finance'
+            }
+        ];
+
+        function loadProposalState(id) {
+            try {
+                return JSON.parse(localStorage.getItem(`futian_prop_${id}`)) || { vote: '', note: '' };
+            } catch {
+                return { vote: '', note: '' };
+            }
+        }
+
+        function saveProposalVote(id, vote) {
+            const st = loadProposalState(id);
+            st.vote = st.vote === vote ? '' : vote;
+            localStorage.setItem(`futian_prop_${id}`, JSON.stringify(st));
+            renderProposals();
+            showToast(st.vote ? `已記錄您的模擬表決：${vote}` : '已清除表決標記');
+        }
+
+        function saveProposalNote(id, val) {
+            const st = loadProposalState(id);
+            st.note = val;
+            localStorage.setItem(`futian_prop_${id}`, JSON.stringify(st));
+        }
+
+        function renderProposals() {
+            const container = document.getElementById('proposalsContainer');
+            container.innerHTML = proposals.map(p => {
+                const st = loadProposalState(p.id);
+                const btnStyle = (label, activeCls) => st.vote === label
+                    ? `${activeCls} text-white shadow-sm ring-2 ring-offset-1`
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200';
+
+                return `
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-brandGreen/15 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-brandRed text-white text-xs font-black">${p.title}</span>
+                            <span class="text-xs font-bold text-gray-500">提案人：${p.proposer}</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-black text-gray-900">案由：${p.subject}</h3>
+                            <p class="text-sm text-gray-600 mt-1">說明：${p.desc}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
+                            <a href="${p.linkHref}" class="text-xs font-bold text-brandGreen hover:underline flex items-center gap-1">
+                                <span>📎</span> ${p.linkText} →
+                            </a>
+                            <div class="flex items-center gap-1.5 text-xs font-bold">
+                                <span class="text-gray-400 mr-1">模擬表決：</span>
+                                <button type="button" onclick="saveProposalVote('${p.id}','同意')" class="px-3 py-1.5 rounded-lg transition ${btnStyle('同意','bg-brandGreen ring-brandGreen')}">同意</button>
+                                <button type="button" onclick="saveProposalVote('${p.id}','保留')" class="px-3 py-1.5 rounded-lg transition ${btnStyle('保留','bg-brandOrange ring-brandOrange')}">保留</button>
+                                <button type="button" onclick="saveProposalVote('${p.id}','待討論')" class="px-3 py-1.5 rounded-lg transition ${btnStyle('待討論','bg-brandRed ring-brandRed')}">待討論</button>
+                            </div>
+                        </div>
+                        <div>
+                            <textarea rows="2" oninput="saveProposalNote('${p.id}', this.value)" placeholder="寫下我的會議筆記（自動儲存於本機）..." class="w-full px-3.5 py-2 rounded-xl bg-cream/70 border border-gray-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brandGreen/30">${st.note || ''}</textarea>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ============================
+         * 5. 115年度工作報告（16場）
+         * ============================ */
+        const report115Data = [
+            { date: '1/24 (六)', title: '新春感恩活動', cat: 'festival', icon: '🧧' },
+            { date: '2/22 (日)', title: '霧台神山知性療癒家庭一日旅遊', cat: 'travel', icon: '⛰️' },
+            { date: '3/28 (六)', title: '台塑王氏昆仲公園野餐活動', cat: 'travel', icon: '🧺' },
+            { date: '4/12 (日)', title: '竹崎親水公園花旗木一日遊', cat: 'travel', icon: '🌸' },
+            { date: '5/16 (六)', title: '母親節感恩活動', cat: 'festival', icon: '💐' },
+            { date: '7/19 (日)', title: '海生館一日遊', cat: 'travel', icon: '🐠' },
+            { date: '7/24 (六)', title: '第一回銀星料理', cat: 'cooking', icon: '🍳' },
+            { date: '8/8 (六)', title: '女子壘球賽 & 參與高雄文化局活動（中外餅舖）', cat: 'festival', icon: '🥎' },
+            { date: '9/13 (日)', title: '福田受邀參加春陽協會愛心園遊會', cat: 'festival', icon: '🎪' },
+            { date: '9/19 (六)', title: '第二回銀星料理', cat: 'cooking', icon: '🥘' },
+            { date: '10/13 (二)', title: '參訪日常星站，瞭解公益合作伙伴的意義', cat: 'festival', icon: '🏪' },
+            { date: '10/17 (六)', title: '天主教「為生命而走」活動，讓世界看到《福田家園》孩子們努力及燦爛笑容', cat: 'festival', icon: '🚶' },
+            { date: '11/8–11/10 (日一二)', title: '花東行（三日遊）', cat: 'travel', icon: '🚌' },
+            { date: '11/29 (日)', title: '茂林美濃旗山一日遊', cat: 'travel', icon: '🦋' },
+            { date: '12/5 (六)', title: '愛家聖誕活動', cat: 'festival', icon: '🎄' },
+            { date: '12/12 (六)', title: '第三次銀星料理活動', cat: 'cooking', icon: '👨‍🍳' }
+        ];
+
+        function filterReport(cat) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'filter-btn shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-brandGreen text-white shadow-sm transition';
+                } else {
+                    btn.className = 'filter-btn shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-gray-700 border border-gray-200 hover:border-brandGreen transition';
+                }
+            });
+            const list = cat === 'all' ? report115Data : report115Data.filter(i => i.cat === cat);
+            const catLabel = { travel: '旅遊療癒', cooking: '銀星料理', festival: '節慶與公益' };
+            document.getElementById('reportTimeline').innerHTML = list.map(item => `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex items-start gap-3 fade-in hover:border-brandGreen/40 transition">
+                    <div class="w-11 h-11 rounded-xl bg-cream flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-black text-brandGreen bg-brandGreenLight px-2 py-0.5 rounded-md">${item.date}</span>
+                            <span class="text-[11px] font-bold text-gray-500">${catLabel[item.cat]}</span>
+                        </div>
+                        <div class="font-bold text-gray-900 text-sm leading-snug">${item.title}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ============================
+         * 6. 116年度行事曆（2027年）
+         * ============================ */
+        const calendar116Data = [
+            { m: 1, half: 'h1', types: ['meeting', 'talk'], color: 'bg-brandRed', summary: '1/9(六) 會員大會（09:00-12:00）', detail: '報到、暖場、做比薩、理事長報告、抽獎。', budget: '會員大會 10,000 元（比薩有愛心人士奉獻）；會費一戶 1,000 元。' },
+            { m: 2, half: 'h1', types: ['meeting', 'talk'], color: 'bg-brandOrange', summary: '2/4–2/10 春節快樂、理監事第一次會議', detail: '小家個別聚集或春遊。', budget: '理監事會 2,000 元；小家關懷費 2,000×9 = 18,000 元。' },
+            { m: 3, half: 'h1', types: ['travel'], color: 'bg-brandGreen', summary: '3/6(六) 觀音湖健走活動', detail: '明顯老師帶領，地點：觀音湖+土雞城（自由參加，餐費另計）。', budget: '健走點心 3,000 元。' },
+            { m: 4, half: 'h1', types: ['cooking'], color: 'bg-amber-600', summary: '4/17(六) 銀星料理（暫訂）', detail: '培養孩子社交能力暨簡單料理學習。', budget: '詳依年度活動預算執行。' },
+            { m: 5, half: 'h1', types: ['travel', 'talk'], color: 'bg-sky-600', summary: '澎湖之旅(3天2夜) & 5/15(六) 母親節活動', detail: '第一周澎湖之旅；5/15(六) 慶祝母親節。', budget: '母親節預算 15,000 元。' },
+            { m: 6, half: 'h1', types: ['meeting', 'talk'], color: 'bg-brandGreen', summary: '6/26(六) 林素貞教授座談會、理監事第二次會議', detail: '邀請高師大林素貞教授蒞臨座談。', budget: '理監事會 2,000 元。' },
+            { m: 7, half: 'h2', types: ['cooking'], color: 'bg-amber-600', summary: '7/3(六) 銀星料理（暫訂）', detail: '培養孩子社交能力暨簡單料理學習。', budget: '詳依年度活動預算執行。' },
+            { m: 8, half: 'h2', types: ['talk'], color: 'bg-brandOrange', summary: '慶祝父親節活動（預估 2 場）', detail: '同 2026 年模式：女子壘球賽 & 中外餅舖走讀。', budget: '詳依年度活動預算執行。' },
+            { m: 9, half: 'h2', types: ['talk'], color: 'bg-emerald-700', summary: '9/4(六) 中秋節烤肉活動（暫訂）', detail: '地點：台糖花卉（暫訂）。使用者付費；孩子優惠 100 元。', budget: '使用者付費，孩子優惠 100 元。' },
+            { m: 10, half: 'h2', types: ['meeting', 'travel'], color: 'bg-brandOrange', summary: '10/16(六) 一日遊、理監事第三次會議', detail: '一日遊地點：再公佈。', budget: '理監事會 2,000 元。' },
+            { m: 11, half: 'h2', types: ['cooking'], color: 'bg-amber-600', summary: '銀星料理（暫訂）', detail: '培養孩子社交能力暨簡單料理學習。', budget: '詳依年度活動預算執行。' },
+            { m: 12, half: 'h2', types: ['travel'], color: 'bg-brandGreen', summary: '一日遊（暫訂）', detail: '歲末家庭出遊療癒活動，地點再公佈。', budget: '詳依年度活動預算執行。' }
+        ];
+
+        let currentCalHalf = 'all';
+        let currentCalType = 'all';
+
+        function setCalHalf(h) {
+            currentCalHalf = h;
+            ['all', 'h1', 'h2'].forEach(k => {
+                const btn = document.getElementById(`cal-half-${k}`);
+                btn.className = k === h
+                    ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold bg-brandGreen text-white shadow-sm transition'
+                    : 'px-3.5 py-1.5 rounded-lg text-sm font-bold text-gray-600 hover:text-brandGreen transition';
+            });
+            renderCalendar();
+        }
+
+        function setCalType(t) {
+            currentCalType = t;
+            document.querySelectorAll('.ctype-btn').forEach(btn => {
+                btn.className = btn.dataset.ctype === t
+                    ? 'ctype-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brandOrange text-white transition'
+                    : 'ctype-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition';
+            });
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const list = calendar116Data.filter(item =>
+                (currentCalHalf === 'all' || item.half === currentCalHalf) &&
+                (currentCalType === 'all' || item.types.includes(currentCalType))
+            );
+            const grid = document.getElementById('calendarGrid');
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-gray-500 font-medium">此篩選條件下無對應活動。</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(item => `
+                <div onclick="this.querySelector('.cal-detail').classList.toggle('hidden')" class="cursor-pointer bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col">
+                    <div class="${item.color} text-white px-4 py-2 flex items-center justify-between font-black">
+                        <span class="text-lg">${item.m} 月</span>
+                        <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">點擊展開明細</span>
+                    </div>
+                    <div class="p-4 flex-1 space-y-2">
+                        <div class="font-bold text-gray-900 text-sm">${item.summary}</div>
+                        <div class="cal-detail hidden text-xs text-gray-600 space-y-1.5 pt-2 border-t border-gray-100">
+                            <p><strong>內容：</strong>${item.detail}</p>
+                            <p class="bg-amber-50 text-amber-900 p-2 rounded-lg"><strong>預算/備註：</strong>${item.budget}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ============================
+         * 7. 捐款明細表與 Chart.js
+         * ============================ */
+        const donationsData = [
+            { name: '社團法人中華民國自閉症權益促進會', amount: 793700, type: 'cash' },
+            { name: '禾翊不動產仲介有限公司', amount: 10000, type: 'cash' },
+            { name: '邱燕輝', amount: 10000, type: 'cash' },
+            { name: '傅美玲', amount: 1000, type: 'cash' },
+            { name: '蔣吉芯', amount: 2000, type: 'cash' },
+            { name: '陳美智', amount: 1000, type: 'cash' },
+            { name: '郭韶娟', amount: 3000, type: 'cash' },
+            { name: '陳聖孜', amount: 2000, type: 'cash' },
+            { name: '林惠蘭', amount: 1000, type: 'cash' },
+            { name: '杜曉蓓', amount: 20000, type: 'cash' },
+            { name: '陳聖孜', amount: 2000, type: 'cash' },
+            { name: '無名氏', amount: 850, type: 'cash' },
+            { name: '葉財教', amount: 500, type: 'cash' },
+            { name: '陳松靖', amount: 500, type: 'cash' },
+            { name: '林惠蘭', amount: 1000, type: 'cash' },
+            { name: '楊惠如', amount: 10000, type: 'cash' },
+            { name: '無名氏', amount: 950, type: 'cash' },
+            { name: '葉財教', amount: 500, type: 'cash' },
+            { name: '陳松靖', amount: 500, type: 'cash' },
+            { name: '林慧君', amount: 3000, type: 'voucher', note: '物資-全聯禮券 3,000' }
+        ];
+
+        function renderDonations() {
+            const q = document.getElementById('donationSearch').value.trim();
+            const sort = document.getElementById('donationSort').value;
+            let list = [...donationsData].filter(d => !q || d.name.includes(q));
+            if (sort === 'desc') list.sort((a, b) => b.amount - a.amount);
+            if (sort === 'asc') list.sort((a, b) => a.amount - b.amount);
+
+            document.getElementById('donationTableBody').innerHTML = list.map((d, i) => `
+                <tr class="hover:bg-cream/60 transition">
+                    <td class="px-4 py-2.5 text-gray-400 text-xs">${i + 1}</td>
+                    <td class="px-4 py-2.5 font-medium text-gray-900">${highlightText(d.name, q)}</td>
+                    <td class="px-4 py-2.5 text-right font-bold ${d.type === 'voucher' ? 'text-brandOrange' : 'text-brandGreen'}">
+                        ${d.type === 'voucher' ? d.note : 'NT$ ' + d.amount.toLocaleString()}
+                    </td>
+                </tr>
+            `).join('') || `<tr><td colspan="3" class="px-4 py-6 text-center text-gray-400">查無符合「${q}」的捐款紀錄</td></tr>`;
+        }
+
+        function initDonationChart() {
+            const ctx = document.getElementById('donationChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['自閉症權益促進會 (793,700)', '杜曉蓓 (20,000)', '禾翊/邱燕輝/楊惠如 (各1萬)', '其他個人善款 (16,800)'],
+                    datasets: [{
+                        data: [793700, 20000, 30000, 16800],
+                        backgroundColor: ['#2E6F57', '#E07A3A', '#C94A38', '#F4C95D'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { family: 'Noto Sans TC', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        /* ============================
+         * 8. 全體會員小組名單（#1～#9）
+         * ============================ */
+        const groupsData = [
+            { id: 1, leader: '張美英', members: ['林碧嬌', '李姿芳', '陳惠惠'] },
+            { id: 2, leader: '陳美智', members: ['郭靖婕', '宋若茵', '葉淳媛'] },
+            { id: 3, leader: '李麗卿', members: ['何佳穎', '茅中威', '廖唯喻', '邱石柱'] },
+            { id: 4, leader: '邱清花', members: ['林錦盆', '張英烈', '藍沁怡', '曾貴葉', '黃婉瑜'] },
+            { id: 5, leader: '江學輝', members: ['郭素俊', '潘慧霞', '郭振榮'] },
+            { id: 6, leader: '林秀滿', members: ['陳冠良', '蔡幸珊', '高凰娥'] },
+            { id: 7, leader: '楊雪如', members: ['林碧霞', '許土金', '鄭碧藕', '許鈺屏', '郭玲珠'] },
+            { id: 8, leader: '邵玲娣', members: ['殷偉政', '顏海雯', '潘淑美', '賴寶玲'] },
+            { id: 9, leader: '陳聖孜', members: ['徐詠育', '董喬如', '巫珮涵', '張莉莉'] }
+        ];
+
+        function filterGroups() {
+            const q = document.getElementById('groupSearchInput').value.trim();
+            const feedback = document.getElementById('groupSearchFeedback');
+            const matchedGroups = [];
+
+            const html = groupsData.map(g => {
+                const isLeaderMatch = q && g.leader.includes(q);
+                const isMemberMatch = q && g.members.some(m => m.includes(q));
+                const matched = isLeaderMatch || isMemberMatch;
+                if (matched) matchedGroups.push(`第 ${g.id} 組（組長：${g.leader}）`);
+
+                const cardClass = q
+                    ? (matched ? 'ring-4 ring-brandOrange border-brandOrange bg-brandOrangeLight/30 scale-[1.02]' : 'opacity-40')
+                    : 'bg-white border-brandGreen/15';
+
+                return `
+                    <div class="rounded-2xl p-5 shadow-sm border transition-all duration-300 ${cardClass}">
+                        <div class="flex items-center justify-between border-b border-gray-100 pb-2.5 mb-3">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-brandGreen text-white text-xs font-black">#${g.id} 小組</span>
+                            <span class="text-sm font-black text-brandGreen">組長：${highlightText(g.leader, q)}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${g.members.map(m => `<span class="px-3 py-1 rounded-full bg-cream border border-gray-200 text-sm font-medium text-gray-800">${highlightText(m, q)}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('groupsGrid').innerHTML = html;
+
+            if (q) {
+                feedback.classList.remove('hidden');
+                feedback.textContent = matchedGroups.length > 0
+                    ? `🎉 找到：${matchedGroups.join('、')}`
+                    : `找不到姓名包含「${q}」的會員，請確認字形或洽詢現場報到處。`;
+            } else {
+                feedback.classList.add('hidden');
+            }
+        }
+
+        function clearGroupSearch() {
+            document.getElementById('groupSearchInput').value = '';
+            filterGroups();
+        }
+
+        /* ============================
+         * 初始化啟動
+         * ============================ */
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedFont = localStorage.getItem('futian_font_size');
+            if (savedFont) setFontSize(savedFont);
+
+            renderCharter();
+            renderProposals();
+            filterReport('all');
+            renderCalendar();
+            renderDonations();
+            initDonationChart();
+            filterGroups();
+        });
+    </script>
+</body>
+</html>
